@@ -18,7 +18,7 @@ from lerobot.utils.device_utils import auto_select_torch_device
 from lerobot.utils.feature_utils import build_dataset_frame, combine_feature_dicts, hw_to_dataset_features
 from lerobot.utils.robot_utils import precise_sleep
 from lerobot.utils.utils import log_say
-from lerobot.utils.visualization_utils import init_rerun
+from lerobot.utils.visualization_utils import init_rerun, log_rerun_data
 
 
 def parse_bool(value: str | bool) -> bool:
@@ -120,7 +120,7 @@ def main():
     # === Policy processors (needs dataset stats) ===
     preprocessor, postprocessor = make_pre_post_processors(
         policy_cfg=policy_cfg,
-        pretrained_path=args.hf_model_id,
+        pretrained_path=args.policy_path,
         dataset_stats=dataset.meta.stats,
         preprocessor_overrides={"device_processor": {"device": device}},
     )
@@ -158,6 +158,8 @@ def main():
             obs_raw = robot.get_observation()
             obs_processed = robot_observation_processor(obs_raw)
             obs_frame = build_dataset_frame(dataset_features, obs_processed, prefix=OBS_STR)
+
+            log_rerun_data(observation=obs_raw)
 
             action_tensor = engine.get_action(obs_frame)
             if action_tensor is not None:
